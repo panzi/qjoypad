@@ -28,7 +28,7 @@ ButtonEdit::ButtonEdit(Button* butt, const QStringList *layoutNames)
     chkRapid = new QCheckBox(tr("&Rapid Fire"), this);
     chkRapid->setChecked(button->rapidfire);
     h->addWidget(chkRapid);
-    h->addWidget(new QLabel(tr("Frequency")));
+    h->addWidget(new QLabel(tr("Clicks/s:")));
     spFrequency = new QSpinBox(this);
     spFrequency->setMinimum(1);
     spFrequency->setValue(butt->frequency);

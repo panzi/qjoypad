@@ -46,10 +46,8 @@ class Button : public QObject {
 		virtual void click( bool press );
 		//is a simulated key currently depressed?
 		bool isDown;
-        int tick;
 		//button settings
 		bool rapidfire;
-		int interval;
 		int frequency;
 		bool sticky;
 		bool useMouse;

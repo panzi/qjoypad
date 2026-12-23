@@ -6,7 +6,6 @@ Button::Button( int i, QObject *parent ) : QObject(parent) {
     isButtonPressed = false;
     isDown = false;
     toDefault();
-    tick = 0;
 }
 
 Button::~Button() {
@@ -57,11 +56,6 @@ bool Button::read( QTextStream &stream ) {
         else if (QString::compare(*it, "rapidfire", Qt::CaseInsensitive) == 0) {
             rapidfire = true;
         }
-        else if (QString::compare(*it, "interval", Qt::CaseInsensitive) == 0) {
-            ++it;
-            if (it == words.end()) return false;
-            interval = (*it).toInt(&ok);
-        }
         else if (QString::compare(*it, "frequency", Qt::CaseInsensitive) == 0) {
             ++it;
             if (it == words.end()) return false;
@@ -77,8 +71,7 @@ bool Button::read( QTextStream &stream ) {
 void Button::write( QTextStream &stream ) {
     stream << "\tButton " << (index+1) << ": ";
     if (rapidfire) stream << "rapidfire, ";
-    if (interval != DEFAULT_INTERVAL_MSEC) stream << "interval " << interval << ", ";
-    if (frequency != DEFAULT_FREQ) stream << "frequency " << frequency << ", ";
+    if (frequency != DEFAULT_BUTTON_FREQ) stream << "frequency " << frequency << ", ";
     if (sticky) stream << "sticky, ";
     stream << (useMouse ? "mouse " : "key ") << keycode;
     if (hasLayout) stream << " layout " << layout.replace(" ", "\\s");
@@ -117,8 +110,9 @@ void Button::jsevent( int value ) {
     else if (newval != isButtonPressed) {
         isButtonPressed = newval; //change state
         if (isButtonPressed && rapidfire) {
-            tick = 0;
             connect(&timer, SIGNAL(timeout()), this, SLOT(timerCalled()));
+            //Frequency is given in clicks / second, turn it into a ms interval, *2 to account for us halving it later on
+            int interval = 1000 / (frequency * 2);
             timer.start(interval);
         }
         if (!isButtonPressed && rapidfire) {
@@ -127,7 +121,6 @@ void Button::jsevent( int value ) {
             if(isDown) {
                 click(false);
             }
-            tick = 0;
         }
     }
     //otherwise... we don't care. This shouldn't happen.
@@ -141,8 +134,7 @@ void Button::jsevent( int value ) {
 
 void Button::toDefault() {
     rapidfire = false;
-    interval = DEFAULT_INTERVAL_MSEC;
-    frequency = DEFAULT_FREQ;
+    frequency = DEFAULT_BUTTON_FREQ;
     sticky = false;
     useMouse = false;
     keycode = 0;
@@ -152,8 +144,7 @@ void Button::toDefault() {
 
 bool Button::isDefault() {
     return	(rapidfire == false) &&
-            (interval == DEFAULT_INTERVAL_MSEC) &&
-            (frequency == DEFAULT_FREQ) &&
+            (frequency == DEFAULT_BUTTON_FREQ) &&
            (sticky == false) &&
            (useMouse == false) &&
            (keycode == 0) &&
@@ -181,18 +172,6 @@ void Button::setKey( bool mouse, int value ) {
     keycode = value;
 }
 
-void Button::timerTick( int tick ) {
-    if (isButtonPressed) {
-        //Some programs don't recognize an "instant" click, therefore we need a delay
-        if (tick % frequency == 0) {
-            click(true);
-        }
-        if (tick % frequency == frequency / 2) {
-            click(false);
-        }
-    }
-}
-
 void Button::click( bool press ) {
     if (isDown == press) return;
     isDown = press;
@@ -207,5 +186,8 @@ void Button::click( bool press ) {
 }
 
 void Button::timerCalled() {
-    timerTick(++tick);
+    if (isButtonPressed) {
+        //This effectively halves the frequency! (since we cycle once per timer tick)
+        click(!isDown);
+    }
 }
