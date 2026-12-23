@@ -5,6 +5,7 @@
 #include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QComboBox>
+#include <QSpinBox>
 
 //we need to edit a Button
 #include "button.h"
@@ -24,6 +25,7 @@ class ButtonEdit : public QDialog {
 		Button *button;
 		KeyButton *btnKey;
 		QCheckBox *chkSticky, *chkRapid;
+		QSpinBox *spFrequency;
     	QComboBox *cmbLayout;
 };
 

@@ -234,9 +234,10 @@ void Axis::jsevent( int value ) {
     else if (!isOn && abs(state) >= dZone) {
         isOn = true;
         if (gradient) {
-            duration = (abs(state) * FREQ) / JOYMAX;
+            //TODO: make this configurable as in buttons
+            duration = (abs(state) * DEFAULT_FREQ) / JOYMAX;
             connect(&timer, SIGNAL(timeout()), this, SLOT(timerCalled()));
-            timer.start(MSEC);
+            timer.start(DEFAULT_INTERVAL_MSEC);
         }
     }
     //otherwise, state doesn't change! Don't touch it.
@@ -340,22 +341,23 @@ void Axis::setKey(bool useMouse, bool positive, int value) {
     }
 }
 
+//TODO: make this configurable as in buttons
 void Axis::timerTick( int tick ) {
     if (isOn) {
         if (mode == Keyboard) {
-            if (tick % FREQ == 0)
+            if (tick % DEFAULT_FREQ == 0)
             {
-                if (duration == FREQ)
+                if (duration == DEFAULT_FREQ)
                 {
                     if (!isDown) move(true);
-                    duration = (abs(state) * FREQ) / JOYMAX;
+                    duration = (abs(state) * DEFAULT_FREQ) / JOYMAX;
                     return;
                 }
                 move(true);
             }
-            if (tick % FREQ == duration) {
+            if (tick % DEFAULT_FREQ == duration) {
                 move(false);
-                duration = (abs(state) * FREQ) / JOYMAX;
+                duration = (abs(state) * DEFAULT_FREQ) / JOYMAX;
             }
         }
         else {

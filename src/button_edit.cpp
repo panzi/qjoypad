@@ -3,6 +3,7 @@
 
 #include <QHBoxLayout>
 #include <QVBoxLayout>
+#include <QLabel>
 
 ButtonEdit::ButtonEdit(Button* butt, const QStringList *layoutNames)
         : QDialog(0) {
@@ -19,13 +20,19 @@ ButtonEdit::ButtonEdit(Button* butt, const QStringList *layoutNames)
     btnKey = new KeyButton( button->getName(), button->keycode, this, true, button->useMouse);
     v->addWidget(btnKey);
 
-    QHBoxLayout* h = new QHBoxLayout();
     chkSticky = new QCheckBox(tr("&Sticky"), this);
     chkSticky->setChecked(button->sticky);
-    h->addWidget(chkSticky);
+    v->addWidget(chkSticky);
+
+    QHBoxLayout* h = new QHBoxLayout();
     chkRapid = new QCheckBox(tr("&Rapid Fire"), this);
     chkRapid->setChecked(button->rapidfire);
     h->addWidget(chkRapid);
+    h->addWidget(new QLabel(tr("Frequency")));
+    spFrequency = new QSpinBox(this);
+    spFrequency->setMinimum(1);
+    spFrequency->setValue(butt->frequency);
+    h->addWidget(spFrequency);
     v->addLayout(h);
 
     cmbLayout = new QComboBox(this);
@@ -62,6 +69,7 @@ void ButtonEdit::accept() {
     	if (CRapid->isChecked()) takeTimer(button);
     }*/
     button->rapidfire = chkRapid->isChecked();
+    button->frequency = spFrequency->value();
     button->sticky = chkSticky->isChecked();
     //if the user chose a mouse button...
     button->useMouse = btnKey->choseMouse();

@@ -49,6 +49,8 @@ class Button : public QObject {
         int tick;
 		//button settings
 		bool rapidfire;
+		int interval;
+		int frequency;
 		bool sticky;
 		bool useMouse;
         int keycode;

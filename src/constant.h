@@ -2,10 +2,10 @@
 #define QJOYPAD_CONSTANT_H
 
 //How many cycles there are per click.
-#define FREQ 10
+#define DEFAULT_FREQ 10
 
 //How many milliseconds per cycle.
-#define MSEC 5
+#define DEFAULT_INTERVAL_MSEC 5
 
 //events will be generated every FREQ * MSEC milliseconds. The duration of the
 //event can be anywhere between 0 * MSEC and FREQ * MSEC. This means there will
