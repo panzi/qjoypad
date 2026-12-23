@@ -7,6 +7,9 @@
 //How many milliseconds per cycle.
 #define MSEC 5
 
+//10 clicks/second
+#define DEFAULT_BUTTON_FREQ 10
+
 //events will be generated every FREQ * MSEC milliseconds. The duration of the
 //event can be anywhere between 0 * MSEC and FREQ * MSEC. This means there will
 //be FREQ + 1 levels of gradation.
